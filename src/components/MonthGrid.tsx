@@ -241,12 +241,9 @@ function ExportCellBody({ meals, analysis }: { meals: Meal[]; analysis: Ingredie
           })
           return (
             <div key={m.id} className={`pen text-[29px] leading-[1.08] break-all ${sep}`}>
-              {multi && <ExportTag slot={m.slot} />}
+              <ExportMealHead meal={m} multi={multi} />
               {m.title || m.items.map((it) => it.name).join('·')}
               {m.totalMl != null ? ` ${m.totalMl}ml` : ''}
-              {mealReactions(m).map((r) => (
-                <ReactionIcon key={r} reaction={r} className="ml-1 text-[20px]" />
-              ))}
               {flagged.map((it, i) => {
                 const x = mark(m, it.name)
                 return (
@@ -261,7 +258,7 @@ function ExportCellBody({ meals, analysis }: { meals: Meal[]; analysis: Ingredie
         }
         return (
           <div key={m.id} className={`pen text-[29px] leading-[1.08] ${sep}`}>
-            {multi && <ExportTag slot={m.slot} />}
+            <ExportMealHead meal={m} multi={multi} />
             {m.items.map((it, i) => {
               const x = mark(m, it.name)
               return (
@@ -269,8 +266,6 @@ function ExportCellBody({ meals, analysis }: { meals: Meal[]; analysis: Ingredie
                   {it.name}
                   {it.grams != null ? ` ${it.grams}g` : ''}
                   {x.reaction && <ReactionIcon reaction={x.reaction} className="ml-1 text-[20px]" />}
-                  {i === m.items.length - 1 &&
-                    mealReactions(m).map((r) => <ReactionIcon key={r} reaction={r} className="ml-1 text-[20px]" />)}
                 </div>
               )
             })}
@@ -281,13 +276,21 @@ function ExportCellBody({ meals, analysis }: { meals: Meal[]; analysis: Ingredie
   )
 }
 
-function ExportTag({ slot }: { slot: number }) {
+/** 끼니 태그와 그 옆의 끼니 전체 반응. 한 끼뿐이어도 반응이 있으면 태그를 붙여 자리를 잡는다 */
+function ExportMealHead({ meal, multi }: { meal: Meal; multi: boolean }) {
+  const reactions = mealReactions(meal)
+  if (!multi && !reactions.length) return null
   return (
-    <div
-      className="mb-0.5 w-fit rounded-full bg-rose-soft px-2 text-[15px] leading-[1.5] text-ink-soft"
-      style={{ fontFamily: 'var(--font-batang)' }}
-    >
-      {mealTypeLabel(slot)}
+    <div className="mb-0.5 flex items-center gap-1">
+      <span
+        className="w-fit rounded-full bg-rose-soft px-2 text-[15px] leading-[1.5] text-ink-soft"
+        style={{ fontFamily: 'var(--font-batang)' }}
+      >
+        {mealTypeLabel(meal.slot)}
+      </span>
+      {reactions.map((r) => (
+        <ReactionIcon key={r} reaction={r} className="text-[20px] leading-none" />
+      ))}
     </div>
   )
 }

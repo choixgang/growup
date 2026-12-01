@@ -134,7 +134,7 @@ export default function MonthGrid({ month, meals, analysis, birthDate, variant, 
                   <span
                     className={`pen truncate text-ink/80 ${isExport ? 'pl-3 text-[20px]' : 'pl-1 text-[10.5px] leading-none'}`}
                   >
-                    {s.isStart ? s.test.name : `${s.test.name} ·`}
+                    {s.test.name}
                   </span>
                 </div>
               ))}

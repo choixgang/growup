@@ -88,25 +88,6 @@ export default function FreezerPage() {
         </p>
       )}
 
-      {short.length > 0 && (
-        <section className="mt-3 rounded-[18px] bg-rose-soft px-4 pt-3 pb-4">
-          <div className="flex items-baseline justify-between">
-            <p className="text-[13px] text-ink-soft">앞으로 {NEED_DAYS}일 식단에 모자라요</p>
-            <h2 className="title-serif text-[20px] italic">Shortage</h2>
-          </div>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {short.map((n) => (
-              <li key={n.key} className="flex items-baseline justify-between gap-3">
-                <span className="pen text-[21px]">{n.name}</span>
-                <span className="text-[12px] text-ink-soft">
-                  {n.have ? `${n.have}개 있음 · ` : '없음 · '}
-                  {n.need}개 필요 <b className="date-serif ml-1 text-[16px] font-semibold text-warn">+{n.short}</b>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section className="paper-texture mt-3 rounded-[22px] px-3 pt-4 pb-3 shadow-[0_6px_24px_rgba(90,60,40,0.08)]">
         <div className="flex items-end justify-between px-1">
@@ -145,6 +126,26 @@ export default function FreezerPage() {
           ))}
         </ul>
       </section>
+
+      {short.length > 0 && (
+        <section className="mt-4 rounded-[18px] bg-rose-soft px-4 pt-3 pb-4">
+          <div className="flex items-baseline justify-between">
+            <p className="text-[13px] text-ink-soft">앞으로 {NEED_DAYS}일 식단에 모자라요</p>
+            <h2 className="title-serif text-[20px] italic">Shortage</h2>
+          </div>
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {short.map((n) => (
+              <li key={n.key} className="flex items-baseline justify-between gap-3">
+                <span className="pen text-[21px]">{n.name}</span>
+                <span className="text-[12px] text-ink-soft">
+                  {n.have ? `${n.have}개 있음 · ` : '없음 · '}
+                  {n.need}개 필요 <b className="date-serif ml-1 text-[16px] font-semibold text-warn">+{n.short}</b>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <p className="mt-3 px-2 text-[11px] leading-relaxed text-ink-faint">
         토핑 끼니만 줄어들고, 죽 끼니는 줄지 않아요. 개수를 누르면 직접 고칠 수 있어요.

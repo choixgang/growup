@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react'
 import { useCtx } from '../App'
 import FoodIcon from '../components/FoodIcon'
@@ -9,9 +8,6 @@ import { cubeStock, findCube, NEED_DAYS, upcomingNeeds } from '../lib/freezer'
 import { matchFoods } from '../lib/foods'
 import { normalizeName } from '../lib/rules'
 import type { FreezerCube } from '../lib/types'
-
-/** 이만큼 지나면 만든 날을 경고색으로 */
-const OLD_DAYS = 14
 
 export default function FreezerPage() {
   const ctx = useCtx()
@@ -118,7 +114,6 @@ export default function FreezerPage() {
               cube={cube}
               stock={stock}
               need={needOf(cube.name)}
-              today={today}
               onSet={(n) => setStock(cube, n)}
               onDelete={() => {
                 deleteCube.mutate(cube.id)
@@ -236,20 +231,17 @@ function CubeRow({
   cube,
   stock,
   need,
-  today,
   onSet,
   onDelete,
 }: {
   cube: FreezerCube
   stock: number
   need: number
-  today: string
   onSet: (n: number) => void
   onDelete: () => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
   const foodId = matchFoods(cube.name)[0]
-  const age = cube.madeOn ? differenceInCalendarDays(parseISO(today), parseISO(cube.madeOn)) : null
   const empty = stock === 0
 
   function commit() {
@@ -270,19 +262,11 @@ function CubeRow({
       </span>
       <div className="min-w-0 flex-1">
         <p className={`pen truncate text-[22px] leading-tight ${empty ? 'text-ink-faint' : ''}`}>{cube.name}</p>
-        <p className="text-[11px] text-ink-faint">
-          {cube.madeOn && (
-            <span className={age !== null && age >= OLD_DAYS && !empty ? 'text-warn' : ''}>
-              {format(parseISO(cube.madeOn), 'M/d')} 만듦{age !== null && age >= OLD_DAYS && !empty ? ` · ${age}일 지났어요` : ''}
-            </span>
-          )}
-          {need > 0 && (
-            <span className={need > stock ? 'text-warn' : ''}>
-              {cube.madeOn ? ' · ' : ''}
-              {NEED_DAYS}일 식단 {need}개
-            </span>
-          )}
-        </p>
+        {need > 0 && (
+          <p className={`text-[11px] ${need > stock ? 'text-warn' : 'text-ink-faint'}`}>
+            {NEED_DAYS}일 식단 {need}개
+          </p>
+        )}
       </div>
       {empty ? (
         <button aria-label={`${cube.name} 지우기`} className="p-2 text-ink-faint" onClick={onDelete}>

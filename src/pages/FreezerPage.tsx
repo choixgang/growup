@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { Minus, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react'
 import { useCtx } from '../App'
 import FoodIcon from '../components/FoodIcon'
 import { useCubes, useDeleteCube, useHouseholdMeals, useSaveCube } from '../data/hooks'
@@ -22,6 +22,8 @@ export default function FreezerPage() {
   const saveCube = useSaveCube(ctx.household.id)
   const deleteCube = useDeleteCube(ctx.household.id)
   const [toast, setToast] = useState<string | null>(null)
+  // 모자라요 칸은 접힌 채로 시작한다
+  const [shortOpen, setShortOpen] = useState(false)
 
   useEffect(() => {
     if (!toast) return
@@ -128,12 +130,22 @@ export default function FreezerPage() {
       </section>
 
       {short.length > 0 && (
-        <section className="mt-4 rounded-[18px] bg-rose-soft px-4 pt-3 pb-4">
-          <div className="flex items-baseline justify-between">
-            <p className="text-[13px] text-ink-soft">앞으로 {NEED_DAYS}일 식단에 모자라요</p>
-            <h2 className="title-serif text-[20px] italic">Shortage</h2>
-          </div>
-          <ul className="mt-1.5 flex flex-col gap-1">
+        <section className="mt-4 rounded-[18px] bg-rose-soft px-4">
+          <button
+            className="flex w-full items-center justify-between gap-2 py-3 text-left"
+            aria-expanded={shortOpen}
+            onClick={() => setShortOpen((o) => !o)}
+          >
+            <span className="text-[13px] text-ink-soft">
+              앞으로 {NEED_DAYS}일 식단에 모자라요 <b className="date-serif ml-0.5 text-[15px] font-semibold text-warn">{short.length}</b>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="title-serif text-[18px] italic">Shortage</span>
+              <ChevronDown size={16} strokeWidth={1.6} className={`text-ink-soft transition-transform ${shortOpen ? 'rotate-180' : ''}`} />
+            </span>
+          </button>
+          {shortOpen && (
+          <ul className="-mt-1 flex flex-col gap-1 pb-4">
             {short.map((n) => (
               <li key={n.key} className="flex items-baseline justify-between gap-3">
                 <span className="pen text-[21px]">{n.name}</span>
@@ -144,6 +156,7 @@ export default function FreezerPage() {
               </li>
             ))}
           </ul>
+          )}
         </section>
       )}
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, Heart, Minus, Plus, Trash2 } from 'lucide-react'
 import { useCtx } from '../App'
 import FoodIcon from '../components/FoodIcon'
 import { useCubes, useDeleteCube, useHouseholdMeals, useSaveCube } from '../data/hooks'
@@ -252,8 +252,8 @@ function CubeRow({
   }
 
   return (
-    <li className="flex items-center gap-2.5 border-b border-dashed border-line px-1 py-2 last:border-b-0">
-      <span className={`shrink-0 ${empty ? 'opacity-40 grayscale' : ''}`}>
+    <li className="flex items-start gap-2.5 border-b border-dashed border-line px-1 py-2.5 last:border-b-0">
+      <span className={`mt-0.5 shrink-0 ${empty ? 'opacity-40 grayscale' : ''}`}>
         {foodId ? (
           <FoodIcon id={foodId} size={34} />
         ) : (
@@ -261,45 +261,65 @@ function CubeRow({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className={`pen truncate text-[22px] leading-tight ${empty ? 'text-ink-faint' : ''}`}>{cube.name}</p>
+        <div className="flex items-center gap-2">
+          <p className={`pen min-w-0 flex-1 truncate text-[22px] leading-tight ${empty ? 'text-ink-faint' : ''}`}>{cube.name}</p>
+          {empty ? (
+            <button aria-label={`${cube.name} 지우기`} className="flex h-8 w-8 items-center justify-center text-ink-faint" onClick={onDelete}>
+              <Trash2 size={16} strokeWidth={1.5} />
+            </button>
+          ) : (
+            <button aria-label="하나 빼기" className="hand-circle flex h-8 w-8 items-center justify-center text-ink-soft" onClick={() => onSet(stock - 1)}>
+              <Minus size={14} />
+            </button>
+          )}
+          <button aria-label="하나 더하기" className="hand-circle flex h-8 w-8 items-center justify-center text-ink-soft" onClick={() => onSet(stock + 1)}>
+            <Plus size={14} />
+          </button>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-[3px]">
+          {Array.from({ length: Math.min(stock, MAX_HEARTS) }, (_, i) => (
+            <Heart key={i} size={15} strokeWidth={1.7} style={{ color: heartColor(i, Math.min(stock, MAX_HEARTS)) }} />
+          ))}
+          {stock > MAX_HEARTS && <span className="text-[12px]" style={{ color: heartColor(1, 1) }}>…</span>}
+          {editing !== null ? (
+            <input
+              autoFocus
+              className="field date-serif ml-1 w-[40px] py-0 text-center text-[17px]"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={editing}
+              onChange={(e) => setEditing(e.target.value.replace(/\D/g, '').slice(0, 3))}
+              onBlur={commit}
+              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            />
+          ) : (
+            <button
+              aria-label={`${cube.name} 개수 고치기`}
+              className={`date-serif ml-1 min-w-[22px] text-[17px] leading-none ${empty ? 'text-ink-faint' : 'text-ink'}`}
+              onClick={() => setEditing(String(stock))}
+            >
+              {stock}
+            </button>
+          )}
+        </div>
         {need > 0 && (
-          <p className={`text-[11px] ${need > stock ? 'text-warn' : 'text-ink-faint'}`}>
+          <p className={`mt-0.5 text-[11px] ${need > stock ? 'text-warn' : 'text-ink-faint'}`}>
             {NEED_DAYS}일 식단 {need}개
           </p>
         )}
       </div>
-      {empty ? (
-        <button aria-label={`${cube.name} 지우기`} className="p-2 text-ink-faint" onClick={onDelete}>
-          <Trash2 size={16} strokeWidth={1.5} />
-        </button>
-      ) : (
-        <button aria-label="하나 빼기" className="hand-circle flex h-8 w-8 items-center justify-center text-ink-soft" onClick={() => onSet(stock - 1)}>
-          <Minus size={14} />
-        </button>
-      )}
-      {editing !== null ? (
-        <input
-          autoFocus
-          className="field date-serif w-[44px] text-center text-[24px]"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          value={editing}
-          onChange={(e) => setEditing(e.target.value.replace(/\D/g, '').slice(0, 3))}
-          onBlur={commit}
-          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-        />
-      ) : (
-        <button
-          aria-label={`${cube.name} 개수 고치기`}
-          className={`date-serif w-[44px] text-center text-[26px] leading-none ${empty ? 'text-ink-faint' : ''}`}
-          onClick={() => setEditing(String(stock))}
-        >
-          {stock}
-        </button>
-      )}
-      <button aria-label="하나 더하기" className="hand-circle flex h-8 w-8 items-center justify-center text-ink-soft" onClick={() => onSet(stock + 1)}>
-        <Plus size={14} />
-      </button>
     </li>
   )
+}
+
+/** 이보다 많으면 하트를 줄이고 숫자로만 */
+const MAX_HEARTS = 30
+const HEART_FROM = [242, 160, 182] // 분홍
+const HEART_TO = [212, 64, 92] // 붉은색
+
+/** 하트 줄을 분홍에서 붉은색으로 물들인다 */
+function heartColor(i: number, total: number): string {
+  const t = total > 1 ? i / (total - 1) : 0.5
+  const c = HEART_FROM.map((a, k) => Math.round(a + (HEART_TO[k] - a) * t))
+  return `rgb(${c.join(',')})`
 }

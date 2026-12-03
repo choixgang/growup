@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
-import { legacyMemo, type FeedingSettings, FeedingStyle, Meal, MealItem, MealLog, MonthNote, Stage, WeekNote, ChecklistItem } from '../lib/types'
+import { legacyMemo, type FeedingSettings, type FreezerCube, FeedingStyle, Meal, MealItem, MealLog, MonthNote, Stage, WeekNote, ChecklistItem } from '../lib/types'
 import type { Repo, SessionUser, StoredContext } from './repo'
 
 interface MealRow {
@@ -295,6 +295,41 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
       )
     },
 
+    async listCubes(householdId) {
+      const rows = check(await sb.from('freezer_cubes').select('*').eq('household_id', householdId)) as {
+        id: string
+        household_id: string
+        name: string
+        count: number
+        counted_at: string
+        made_on: string | null
+      }[]
+      return rows.map((r) => ({
+        id: r.id,
+        householdId: r.household_id,
+        name: r.name,
+        count: r.count,
+        countedAt: r.counted_at,
+        madeOn: r.made_on,
+      }))
+    },
+    async saveCube(c) {
+      check(
+        await sb.from('freezer_cubes').upsert({
+          id: c.id,
+          household_id: c.householdId,
+          name: c.name,
+          count: c.count,
+          counted_at: c.countedAt,
+          made_on: c.madeOn,
+          updated_at: new Date().toISOString(),
+        }),
+      )
+    },
+    async deleteCube(id) {
+      check(await sb.from('freezer_cubes').delete().eq('id', id))
+    },
+
     subscribe(babyId, householdId, cb) {
       const channel = sb.channel(`baby-${babyId}`)
       for (const table of ['meals', 'month_notes', 'week_notes']) {
@@ -317,6 +352,12 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
         { event: '*', schema: 'public', table: 'households', filter: `id=eq.${householdId}` },
         () => cb('context'),
       )
+      channel.on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'freezer_cubes', filter: `household_id=eq.${householdId}` },
+        () => cb('freezer'),
+      )
+      channel.on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'freezer_cubes' }, () => cb('freezer'))
       // 구성원 변화: 목록을 새로 받고, 내가 내보내졌으면 다이어리 정보를 다시 불러온다(→ 첫 화면)
       channel.on(
         'postgres_changes',

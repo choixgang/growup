@@ -1,4 +1,4 @@
-import { legacyMemo, type Baby, type Household, type Meal, type MonthNote, type WeekNote } from '../lib/types'
+import { legacyMemo, type Baby, type FreezerCube, type Household, type Meal, type MonthNote, type WeekNote } from '../lib/types'
 import type { Repo, SessionUser, StoredContext } from './repo'
 
 const KEY = 'growup-local-v1'
@@ -12,6 +12,7 @@ interface LocalDb {
   meals: Meal[]
   monthNotes: MonthNote[]
   weekNotes: WeekNote[]
+  cubes?: FreezerCube[]
 }
 
 function load(): LocalDb {
@@ -203,6 +204,20 @@ export function createLocalRepo(): Repo {
         ...db.weekNotes.filter((n) => !(n.babyId === note.babyId && n.weekStart === note.weekStart)),
         note,
       ]
+      save(db)
+    },
+
+    async listCubes(householdId) {
+      return (load().cubes ?? []).filter((c) => c.householdId === householdId)
+    },
+    async saveCube(cube) {
+      const db = load()
+      db.cubes = [...(db.cubes ?? []).filter((c) => c.id !== cube.id), cube]
+      save(db)
+    },
+    async deleteCube(id) {
+      const db = load()
+      db.cubes = (db.cubes ?? []).filter((c) => c.id !== id)
       save(db)
     },
 

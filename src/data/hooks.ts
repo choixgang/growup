@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { analyzeIngredients } from '../lib/rules'
-import type { Meal, MonthNote, WeekNote } from '../lib/types'
+import type { FreezerCube, Meal, MonthNote, WeekNote } from '../lib/types'
 import { repo } from './index'
 import type { AppContext, SessionUser } from './repo'
 
@@ -108,6 +108,7 @@ export function useRealtime(ctx: AppContext) {
       if (table === 'month_notes' || table === '*') qc.invalidateQueries({ queryKey: ['monthNote'] })
       if (table === 'week_notes' || table === '*') qc.invalidateQueries({ queryKey: ['weekNote'] })
       if (table === 'context' || table === '*') qc.invalidateQueries({ queryKey: ['context'] })
+      if (table === 'freezer' || table === '*') qc.invalidateQueries({ queryKey: ['cubes'] })
       if (table === 'members' || table === '*') qc.invalidateQueries({ queryKey: ['members'] })
     })
   }, [ctx.baby.id, ctx.household.id, qc])
@@ -118,4 +119,40 @@ export function useAnalysis(meals: Meal[] | undefined, ctx: AppContext) {
     () => analyzeIngredients(meals ?? [], ctx.baby.testIntervalDays, ctx.baby.knownIngredients),
     [meals, ctx.baby.testIntervalDays, ctx.baby.knownIngredients],
   )
+}
+
+/** 다이어리의 모든 아기 식단. 냉동실은 아기들이 같이 쓴다 */
+export function useHouseholdMeals(babyIds: string[]) {
+  return useQueries({
+    queries: babyIds.map((id) => ({ queryKey: ['meals', id], queryFn: () => repo.listMeals(id) })),
+    combine: (results) => ({
+      data: results.every((r) => r.data) ? results.flatMap((r) => r.data!) : undefined,
+      isError: results.some((r) => r.isError),
+    }),
+  })
+}
+
+export function useCubes(householdId: string) {
+  return useQuery({ queryKey: ['cubes', householdId], queryFn: () => repo.listCubes(householdId) })
+}
+
+export function useSaveCube(householdId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    // +/- 를 연달아 눌러도 순서대로 저장한다
+    scope: { id: 'saveCube' },
+    mutationFn: (cube: FreezerCube) => repo.saveCube(cube),
+    onMutate: (cube) =>
+      qc.setQueryData<FreezerCube[]>(['cubes', householdId], (old = []) => [...old.filter((c) => c.id !== cube.id), cube]),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['cubes', householdId] }),
+  })
+}
+
+export function useDeleteCube(householdId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => repo.deleteCube(id),
+    onMutate: (id) => qc.setQueryData<FreezerCube[]>(['cubes', householdId], (old = []) => old.filter((c) => c.id !== id)),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['cubes', householdId] }),
+  })
 }

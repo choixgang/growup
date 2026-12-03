@@ -1,4 +1,4 @@
-import type { Baby, FeedingSettings, FeedingStyle, Household, Meal, Member, MonthNote, WeekNote } from '../lib/types'
+import type { Baby, FeedingSettings, FeedingStyle, FreezerCube, Household, Meal, Member, MonthNote, WeekNote } from '../lib/types'
 
 /** 저장소가 돌려주는 다이어리 정보. 아기는 등록 순서대로 */
 export interface StoredContext {
@@ -69,6 +69,12 @@ export interface Repo {
   saveMonthNote(note: MonthNote): Promise<void>
   getWeekNote(babyId: string, weekStart: string): Promise<WeekNote | null>
   saveWeekNote(note: WeekNote): Promise<void>
+
+  // 냉동실 (다이어리 단위)
+  listCubes(householdId: string): Promise<FreezerCube[]>
+  /** id 를 정해서 넘긴다. 같은 id 가 있으면 덮어쓴다 */
+  saveCube(cube: FreezerCube): Promise<void>
+  deleteCube(id: string): Promise<void>
 
   /** 다른 기기(배우자)의 변경을 구독. 변경된 테이블 이름을 넘겨준다. */
   subscribe(babyId: string, householdId: string, cb: (table: string) => void): () => void

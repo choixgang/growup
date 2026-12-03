@@ -162,3 +162,17 @@ export function emptyLog(): MealLog {
     loggedAt: new Date().toISOString(),
   }
 }
+
+/**
+ * 냉동실 큐브. 다이어리 하나에 냉동실 하나.
+ * count 는 countedAt 에 센 개수이고, 그 뒤 '먹였어요'로 기록한 토핑 끼니만큼 빼서 보여준다 (freezer.cubeStock)
+ */
+export interface FreezerCube {
+  id: string
+  householdId: string
+  name: string
+  count: number
+  countedAt: string // ISO 시각
+  /** 마지막으로 큐브를 만들어 넣은 날 yyyy-MM-dd */
+  madeOn: string | null
+}

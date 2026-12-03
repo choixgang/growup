@@ -11,6 +11,7 @@ import SettingsPage from './pages/SettingsPage'
 import ExportPage from './pages/ExportPage'
 import FoodsPage from './pages/FoodsPage'
 import FoodsExportPage from './pages/FoodsExportPage'
+import FreezerPage from './pages/FreezerPage'
 import BottomNav from './components/BottomNav'
 
 const Ctx = createContext<AppContext | null>(null)
@@ -85,6 +86,7 @@ function Shell({ ctx }: { ctx: AppContext }) {
           <Route path="/week" element={<WeekPage />} />
           <Route path="/foods" element={<FoodsPage />} />
           <Route path="/export/foods" element={<FoodsExportPage />} />
+          <Route path="/freezer" element={<FreezerPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/:menu" element={<SettingsPage />} />
           <Route path="/export/:month" element={<ExportPage />} />
